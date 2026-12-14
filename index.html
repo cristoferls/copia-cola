@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ctrl+C 5.8</title>
+  <title>Ctrl+C 5.9</title>
 
   <script>
     const LINK_FAQ_TRABALHO = "";
@@ -44,10 +44,20 @@
     .topbar-actions { display: flex; gap: 6px; }
     
     .search-row { display: flex; gap: 6px; align-items: center; }
+    .search-wrapper {
+      position: relative; flex: 1; display: flex; align-items: center; margin-bottom: -2px;
+    }
+    #clearSearchBtn {
+      position: absolute; left: 6px; width: 20px; height: 20px;
+      border: none; background: transparent; color: var(--text); opacity: 0.5;
+      cursor: pointer; display: none; align-items: center; justify-content: center;
+      font-size: 12px; padding: 0; border-radius: 4px;
+    }
+    #clearSearchBtn:hover { opacity: 1; background: var(--bar-border); }
     #searchInput { 
-      flex: 1; height: 32px; padding: 0 10px; border-radius: var(--radius); 
+      width: 100%; height: 32px; padding: 0 10px 0 30px; border-radius: var(--radius); 
       border: 1px solid var(--btn-border); background: var(--page-bg); color: var(--text); 
-      outline: none; margin-bottom: -2px;
+      outline: none;
     }
 
     .btn-top { 
@@ -94,7 +104,10 @@
       </div>
     </div>
     <div class="search-row">
-      <input type="text" id="searchInput" placeholder="Filtrar frases..." autocomplete="off">
+      <div class="search-wrapper">
+        <button type="button" id="clearSearchBtn" onclick="limparPesquisa()" title="Limpar pesquisa">✖</button>
+        <input type="text" id="searchInput" placeholder="Filtrar frases..." autocomplete="off">
+      </div>
       <a id="faqLink" href="#" target="_blank" class="btn-top" rel="noopener noreferrer">FAQ</a>
     </div>
     <div class="category-tabs" id="categoryTabs"></div>
@@ -234,6 +247,14 @@
       });
     }
 
+    function limparPesquisa() {
+      const input = document.getElementById('searchInput');
+      input.value = "";
+      document.getElementById('clearSearchBtn').style.display = "none";
+      renderizar("");
+      input.focus();
+    }
+
     function mover(c, i, d) { const l = appData.frases[c]; const ni = i + d; if (ni >= 0 && ni < l.length) { [l[i], l[ni]] = [l[ni], l[i]]; salvar(); renderizar(); } }
     function editarTitulo() { const n = prompt("Título:", appData.titulo); if (n) { appData.titulo = n; document.getElementById('appTitle').textContent = n; salvar(); } }
     function adicionarCategoria() { const n = prompt("Nome:"); if (n) { appData.categorias[n] = prompt("Emoji:", "✨"); appData.frases[n] = []; salvar(); renderizarTabs(); } }
@@ -285,7 +306,10 @@
     function alternarTema() { const t = document.documentElement.classList.contains('theme-dark') ? 'light' : 'dark'; document.documentElement.className = 'theme-' + t; localStorage.setItem('theme', t); }
 
     window.onload = () => { document.getElementById('faqLink').href = appData.urlFaq || "#"; document.getElementById('appTitle').textContent = appData.titulo; renderizarTabs(); renderizar(); };
-    document.getElementById('searchInput').addEventListener('input', (e) => renderizar(e.target.value));
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      document.getElementById('clearSearchBtn').style.display = e.target.value ? 'flex' : 'none';
+      renderizar(e.target.value);
+    });
     document.getElementById('searchInput').focus();
     document.getElementById('faqLink').oncontextmenu = (e) => {
       e.preventDefault();
